@@ -1,0 +1,215 @@
+import java.io.*;
+import java.util.*;
+
+public class MazeGame
+{
+
+char[][] maze;
+boolean[][] visited;
+int rows, cols;
+int playerRow, playerCol;
+int startRow, startCol;
+int endRow, endCol;
+
+public MazeGame() throws Exception
+{
+loadMaze("puzzle.txt");
+visited = new boolean[rows][cols];
+playerRow = startRow;
+playerCol = startCol;
+visited[playerRow][playerCol] = true;
+}
+
+public void play()
+{
+Scanner input = new Scanner(System.in);
+
+while(true)
+{
+System.out.println("Current Maze:");
+displayMaze();
+
+System.out.println("Enter Direction (U/D/L/R):");
+String move = input.nextLine();
+
+if (!move.equals("U") && !move.equals("D") && !move.equals("L") && !move.equals("R"))
+{
+System.out.println("Invalid Input.Try Again");
+continue;
+}
+
+int newRow= playerRow;
+int newCol = playerCol;
+
+if(move.equals("U"))
+{
+newRow--;
+}
+else if(move.equals("D"))
+{
+newRow++;
+}
+else if(move.equals("L"))
+{
+newCol--;
+}
+else if(move.equals("R"))
+{
+newCol++;
+}
+
+if(!isValidMove(newRow,newCol))
+{
+System.out.println("Invalid Move.Resetting");
+reset();
+continue;
+}
+
+playerRow = newRow;
+playerCol = newCol;
+visited[playerRow][playerCol] = true;
+
+if(playerRow == endRow &&playerCol == endCol)
+{
+System.out.println("You've Reached the End");
+if(allCellsVisited())
+{
+System.out.println("You've visited every cell exactly once");
+}
+else
+{
+System.out.println("Not All Cells Visited. Continue or Restart");
+
+}
+}
+
+}
+
+input.close();
+}
+
+
+
+public void loadMaze(String filename) throws Exception
+{
+List<char[]> temp = new ArrayList<>();
+BufferedReader br = new BufferedReader(new FileReader(filename));
+
+String line;
+int r = 0;
+
+while((line = br.readLine()) !=null)
+{
+String[] parts = line.split(" ");
+char[] row = new char[parts.length];
+
+for(int c = 0; c<parts.length;c++)
+{
+row[c] = parts[c].charAt(0);
+
+if(row[c] == 'S')
+{
+startRow =r;
+startCol = c;
+}
+else if(row[c]=='E')
+{
+endRow =r;
+endCol =c;
+}
+}
+
+temp.add(row);
+r++;
+}
+br.close();
+
+rows = temp.size();
+cols = temp.get(0).length;
+maze = new char[rows][cols];
+
+for(int lcv = 0;lcv<rows;lcv++)
+{
+maze[lcv] = temp.get(lcv);
+}
+}
+
+public void displayMaze()
+{
+for(int r =0;r<rows;r++)
+{
+for(int c =0;c<cols;c++)
+{
+if(r== playerRow && c == playerCol)
+{
+System.out.print("* ");
+}
+else if(visited[r][c])
+{
+System.out.print(". ");
+}
+else if(maze[r][c]=='1')
+{
+System.out.print("# ");
+}
+else if(maze[r][c] =='S' || maze[r][c] =='E')
+{
+System.out.print(maze[r][c] + " ");
+}
+else
+{
+System.out.print("-");
+}
+}
+System.out.println();
+}
+System.out.println();
+}
+
+public boolean isValidMove(int r, int c)
+{
+if(r <0 || r >=rows || c<0 || c>=cols)
+{
+return false;
+}
+
+if(maze[r][c] == '1'){
+return false;
+}
+
+if(visited[r][c])
+{
+return false;
+}
+return true;
+}
+
+public void reset()
+{
+visited = new boolean[rows][cols];
+playerRow = startRow;
+playerCol = startCol;
+visited[playerRow][playerCol]= true;
+
+}
+
+public boolean allCellsVisited()
+{
+for(int r=0;r<rows;r++)
+{
+for(int c =0;c<cols;c++)
+{
+if(maze[r][c] != '1' && maze[r][c] != 'S' && maze[r][c] != 'E')
+{
+if(!visited[r][c])
+{
+return false;
+}
+}
+}
+}
+return true;
+}
+}
+
+
